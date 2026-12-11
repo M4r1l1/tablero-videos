@@ -437,7 +437,8 @@
     const p = (async () => {
       const key = 'https://tablero-videos/' + path;
       let c = null;
-      try { c = await caches.open(IMG_CACHE); } catch (e) {}
+      // Abierta como archivo local (file://), la caché del navegador se queda colgada: solo en la web.
+      if (location.protocol === 'https:') try { c = await caches.open(IMG_CACHE); } catch (e) {}
       let blob = c && await c.match(key).then((r) => r && r.blob());
       if (!blob) {
         const raw = await (await gh(path, {}, 'application/vnd.github.raw+json')).blob();
