@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis tableros</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #1a1a1a;
+    --text: #333333;
+    --muted: #999999;
+    --soft: #666666;
+    --pill: #f8f8f8;
+    --line: #f0f0f0;
+    --shadow: 0 2px 12px rgba(0,0,0,.06);
+    --shadow-hover: 0 8px 24px rgba(0,0,0,.12);
+    --danger: #c0392b;
+    --ok: #2ecc71;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg); color: var(--text); padding: 40px 20px 80px; overflow-x: hidden;
+    font-weight: 300; -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  /* Encabezado */
+  .header { max-width: 900px; margin: 0 auto 36px; text-align: center; }
+  .header h1 { color: var(--ink); font-size: 24px; font-weight: 400; letter-spacing: -.5px; margin-bottom: 8px; }
+  .summary { color: var(--muted); font-size: 12px; margin-bottom: 24px; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .pill {
+    background: var(--pill); color: var(--soft); border: 1px solid var(--line);
+    padding: 5px 14px; border-radius: 14px; font-size: 12px; font-weight: 400; letter-spacing: .3px;
+    transition: all .2s;
+  }
+  .pill:hover { color: var(--ink); border-color: #e2e2e2; }
+  .pill.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .pill .n { opacity: .5; margin-left: 6px; }
+  .pill.new { background: none; border-style: dashed; }
+  .pill .dots { display: inline-grid; place-items: center; width: 18px; height: 18px; margin: -2px -8px -2px 6px; border-radius: 50%; font-size: 13px; line-height: 1; opacity: .7; cursor: pointer; }
+  .pill .dots:hover, .pill .dots.open { opacity: 1; background: rgba(0,0,0,.07); }
+  .pill.active .dots:hover, .pill.active .dots.open { background: rgba(255,255,255,.18); }
+  .menu-opt.danger:hover { color: var(--danger); }
+
+  .board-tools { margin-top: 12px; font-size: 11px; color: var(--muted); height: 18px; position: relative; }
+  .board-tools .tools-inner { position: absolute; top: 0; white-space: nowrap; transform: translateX(-50%); animation: fadein .2s ease-out; }
+  @keyframes fadein { from { opacity: 0; transform: translate(-50%, -3px); } }
+  .link-btn { background: none; border: 0; color: var(--muted); font-size: 11px; letter-spacing: .3px; text-decoration: underline; text-underline-offset: 3px; }
+  .link-btn:hover { color: var(--ink); }
+  .link-btn.danger:hover { color: var(--danger); }
+  .board-tools .sep { margin: 0 8px; }
+
+  /* Agregar y buscar */
+  .tools { max-width: 720px; margin: 0 auto 48px; display: grid; gap: 10px; }
+  .add { display: flex; gap: 8px; }
+  .field {
+    border: 1px solid var(--line); background: var(--bg); border-radius: 8px;
+    padding: 10px 14px; font-size: 13px; outline: none; min-width: 0; transition: border-color .2s;
+  }
+  .field:focus { border-color: #d6d6d6; }
+  .field::placeholder { color: #b5b5b5; }
+  .add .url { flex: 2; }
+  .add.loading .url {
+    color: var(--muted); padding-right: 38px; cursor: progress;
+    background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%23e5e5e5' stroke-width='2'/%3E%3Cpath d='M8 1.5a6.5 6.5 0 0 1 6.5 6.5' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round'%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 8 8' to='360 8 8' dur='.8s' repeatCount='indefinite'/%3E%3C/path%3E%3C/svg%3E") no-repeat right 12px center;
+  }
+  .add.loading button[type=submit] { opacity: .6; cursor: progress; }
+  .add .note { flex: 1.2; }
+  .add select.field { flex: 1; color: var(--soft); }
+  .btn {
+    background: var(--ink); color: #fff; border: 0; border-radius: 8px; padding: 10px 18px;
+    font-size: 12px; font-weight: 400; letter-spacing: .3px; white-space: nowrap; transition: background .2s;
+  }
+  .btn:hover { background: #333; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.ghost { background: var(--pill); color: var(--soft); border: 1px solid var(--line); }
+  .btn.ghost:hover { color: var(--ink); }
+  .btn.danger { background: var(--danger); }
+  .search { width: 100%; background: var(--pill); border-color: transparent; }
+  .search:focus { background: var(--bg); }
+
+  .banner { max-width: 720px; margin: 0 auto 32px; text-align: center; font-size: 13px; color: var(--soft); line-height: 1.6; }
+  .banner small { display: block; color: var(--muted); font-size: 11px; }
+  .banner .btn { margin-top: 12px; }
+
+  /* Mosaico */
+  .grid { max-width: 1400px; margin: 0 auto; columns: 5 220px; column-gap: 20px; }
+  .card {
+    break-inside: avoid; margin-bottom: 24px; display: block; position: relative;
+  }
+  .cover {
+    display: block; position: relative; border-radius: 8px; overflow: hidden; background: var(--pill);
+    box-shadow: var(--shadow); transition: all .3s cubic-bezier(.4, 0, .2, 1);
+  }
+  .card:hover .cover { box-shadow: var(--shadow-hover); transform: translateY(-4px); }
+  .cover > a { display: block; color: inherit; text-decoration: none; }
+  .cover img { display: block; width: 100%; height: auto; }
+  .ph {
+    aspect-ratio: 4 / 3; display: grid; place-items: center; padding: 20px; text-align: center;
+    color: var(--muted); font-size: 12px; letter-spacing: .5px;
+  }
+  .ph-up { width: 100%; border: 0; background: var(--pill); cursor: pointer; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; transition: background .2s; }
+  .ph-up .ph-kind { font-size: 12px; color: var(--muted); letter-spacing: .5px; }
+  .ph-up .ph-cta { font-size: 12px; color: var(--ink); margin-top: 8px; padding: 6px 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); opacity: 0; transform: translateY(4px); transition: all .2s; }
+  .ph-up .ph-sub { font-size: 10px; color: var(--muted); opacity: 0; transition: opacity .2s; }
+  .ph-up:hover, .ph-up.drag { background: #f1f1f1; }
+  .ph-up:hover .ph-cta, .ph-up:focus-visible .ph-cta, .ph-up.drag .ph-cta { opacity: 1; transform: none; }
+  .ph-up:hover .ph-sub, .ph-up.drag .ph-sub { opacity: 1; }
+  .ph-up.drag { outline: 2px dashed #cfcfcf; outline-offset: -8px; }
+  body.readonly .ph-up { pointer-events: none; }
+  .card-info {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 12px;
+    background: rgba(255,255,255,.95); backdrop-filter: blur(10px); border-top: 1px solid rgba(0,0,0,.05);
+    transform: translateY(100%); transition: transform .3s ease; display: flex; gap: 6px; align-items: center;
+  }
+  .card:hover .card-info, .card:focus-within .card-info { transform: translateY(0); }
+  .picker-btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; text-align: left; }
+  .picker-btn .picker-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .picker-btn .arrow { flex: none; color: var(--muted); transition: transform .2s; }
+  .picker-btn.open .arrow { transform: rotate(180deg); }
+  .card-info .picker-btn.where {
+    flex: 0 1 auto; max-width: 60%; margin: 0 auto 0 -6px; border: 0; background: none; padding: 4px 6px; border-radius: 4px;
+    font-size: 10px; color: var(--muted); letter-spacing: .5px;
+  }
+  .card-info .picker-btn.where:hover, .card-info .picker-btn.where.open { background: var(--pill); color: var(--ink); }
+  .picker-field { justify-content: space-between; color: var(--soft); background: var(--bg); }
+  .add .picker-field { flex: 1; }
+  dialog .field.picker-field { display: flex; }
+  .picker-field.open { border-color: #d6d6d6; }
+
+  .picker {
+    position: fixed; z-index: 1000; background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.10); padding: 6px; max-height: 300px; overflow-y: auto;
+    font-size: 12px; animation: drop .14s ease-out;
+  }
+  @keyframes drop { from { opacity: 0; transform: translateY(-4px); } }
+  .picker-title { font-size: 10px; color: var(--muted); letter-spacing: .5px; text-transform: uppercase; padding: 6px 8px 4px; }
+  .picker-empty { color: var(--muted); padding: 6px 8px 8px; }
+  .opt { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; padding: 7px 8px; border-radius: 6px; text-align: left; color: var(--text); }
+  .opt:hover { background: var(--pill); }
+  .opt .box { width: 14px; height: 14px; flex: none; border: 1px solid #d4d4d4; border-radius: 4px; display: grid; place-items: center; transition: all .15s; }
+  .opt .box svg { opacity: 0; }
+  .opt.on .box { background: var(--ink); border-color: var(--ink); }
+  .opt.on .box svg { opacity: 1; }
+  .opt-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .picker-new { width: 100%; border: 0; border-top: 1px solid var(--line); margin-top: 6px; padding: 10px 8px 6px; font-size: 12px; outline: none; background: none; }
+  .picker-new::placeholder { color: var(--muted); }
+  .card-info .where { flex: 1; font-size: 10px; color: var(--muted); letter-spacing: .5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card-info button { background: none; border: 0; font-size: 10px; color: var(--soft); letter-spacing: .3px; padding: 4px 6px; border-radius: 4px; }
+  .card-info button:hover { background: var(--pill); color: var(--ink); }
+  .card-info button.del:hover { color: var(--danger); }
+  .caption { padding: 10px 2px 0; }
+  .caption .kind { font-size: 10px; color: var(--muted); letter-spacing: .5px; text-transform: uppercase; margin-bottom: 3px; }
+  .caption h3 { font-size: 12px; font-weight: 400; color: var(--text); line-height: 1.4; }
+  .caption h3 a { color: inherit; text-decoration: none; }
+  .caption h3 a:hover { text-decoration: underline; text-underline-offset: 2px; }
+  .caption .author { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .caption .note { font-size: 11px; color: var(--soft); margin-top: 6px; padding-left: 8px; border-left: 2px solid var(--line); white-space: pre-wrap; }
+  @media (hover: none) { .card-info { transform: none; } }
+
+  .empty { column-span: all; text-align: center; color: var(--muted); font-size: 13px; padding: 80px 20px; }
+  .empty strong { display: block; color: var(--ink); font-size: 16px; font-weight: 400; margin-bottom: 6px; }
+
+  .status { position: fixed; right: 20px; bottom: 16px; font-size: 11px; color: var(--muted); letter-spacing: .3px; }
+  .status.ok::before { content: "● "; color: var(--ok); }
+  .status.err { color: var(--danger); }
+  .pick-file { position: fixed; left: 20px; bottom: 12px; font: inherit; font-size: 11px; color: var(--muted); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+
+  body.readonly .tools .add, body.readonly .pill.new, body.readonly .board-tools, body.readonly .card-info { display: none; }
+
+  /* Diálogo */
+  dialog {
+    border: 1px solid var(--line); border-radius: 12px; padding: 28px 28px 24px; width: min(400px, calc(100vw - 32px)); margin: auto;
+    background: var(--bg); color: var(--text); box-shadow: 0 24px 64px rgba(0,0,0,.10);
+  }
+  dialog[open] { animation: pop .18s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+  dialog::backdrop { background: rgba(255,255,255,.75); backdrop-filter: blur(6px); }
+  dialog h2 { color: var(--ink); font-size: 17px; font-weight: 400; letter-spacing: -.3px; }
+  dialog p.msg { font-size: 12px; color: var(--soft); margin-top: 6px; line-height: 1.5; }
+  .preview { display: flex; gap: 12px; align-items: center; margin-top: 16px; padding: 10px; background: var(--pill); border-radius: 8px; }
+  .preview img, .preview .ph-mini { width: 56px; height: 42px; border-radius: 4px; object-fit: cover; flex: none; background: var(--line); }
+  .preview .kind { font-size: 10px; color: var(--muted); letter-spacing: .5px; text-transform: uppercase; }
+  .preview .pv-text { min-width: 0; }
+  .pv-actions { margin-top: 6px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .pv-actions .link-btn { font-size: 11px; color: var(--soft); }
+  .pv-actions .hint { font-size: 10px; color: var(--muted); }
+  .preview .url { font-size: 11px; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+  dialog label { display: block; font-size: 11px; color: var(--muted); letter-spacing: .3px; margin: 18px 0 6px; }
+  dialog .field { width: 100%; display: block; }
+  dialog textarea.field { min-height: 72px; resize: none; line-height: 1.5; }
+  dialog .field:focus { border-color: #cfcfcf; box-shadow: 0 0 0 3px #f4f4f4; }
+  dialog ::selection { background: #ececec; }
+  dialog .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+  dialog .btn { padding: 9px 16px; }
+  select.field {
+    appearance: none; -webkit-appearance: none; padding-right: 34px; cursor: pointer;
+    background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23999' stroke-width='1.4'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center;
+  }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 12px); opacity: 0;
+    background: var(--ink); color: #fff; padding: 9px 16px; border-radius: 8px; font-size: 12px;
+    transition: .2s; pointer-events: none; max-width: calc(100vw - 32px); z-index: 10;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 640px) {
+    body { padding: 28px 16px 72px; }
+    .add { flex-wrap: wrap; }
+    .add .url { flex-basis: 100%; }
+    .grid { columns: 2; column-gap: 14px; }
+  }
+</style>
+</head>
+<body class="readonly">
+<header class="header">
+  <h1>Mis tableros</h1>
+  <p class="summary" id="summary"></p>
+  <nav class="pills" id="boards"></nav>
+</header>
+
+<div class="banner" id="banner" hidden>
+  <p id="bannerText"></p>
+  <button class="btn" id="bannerBtn"></button>
+</div>
+
+<div class="tools">
+  <form class="add" id="addForm" autocomplete="off">
+    <input class="field url" name="url" placeholder="Pega el link de un video, podcast o PDF" aria-label="Link">
+    <button type="button" class="field picker-btn picker-field" id="addPicker" aria-label="Tableros"></button>
+    <input class="field note" name="note" placeholder="Nota (opcional)" aria-label="Nota">
+    <button class="btn" type="submit">Guardar</button>
+  </form>
+  <input class="field search" id="search" type="search" placeholder="Buscar" aria-label="Buscar">
+</div>
+
+<section class="grid" id="grid"></section>
+<span class="status" id="status"></span>
+<button class="pick-file" id="pickFileBtn" type="button" hidden>Salir</button>
+
+<dialog id="dialog">
+  <form method="dialog" id="dialogForm">
+    <h2 id="dlgTitle"></h2>
+    <p class="msg" id="dlgMsg"></p>
+    <div id="dlgFields"></div>
+    <div class="row">
+      <button class="btn ghost" type="button" id="dlgCancel">Cancelar</button>
+      <button class="btn" value="ok" id="dlgOk">Aceptar</button>
+    </div>
+  </form>
+</dialog>
+
+<input type="file" id="coverFile" accept="image/*" hidden>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const CACHE_KEY = 'tablero-videos:copia';
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const ICON = {
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>',
+  };
+
+  let db = { tableros: [], items: [] };
+  let connected = false;
+  let current = 'todo';
+  let query = '';
+  let writeQueue = Promise.resolve();
+
+  // ---------- Datos en GitHub (repositorio privado) ----------
+  // La página no guarda nada propio: lee y escribe datos.json y las portadas (img/) en un
+  // repositorio privado, con una clave personal de GitHub que solo vive en este navegador.
+  const REPO = 'M4r1l1/tablero-videos-datos';
+  const API = `https://api.github.com/repos/${REPO}/contents/`;
+  const TOKEN_KEY = 'tablero-videos:clave';
+  const IMG_CACHE = 'tablero-videos-img';
+  let token = localStorage.getItem(TOKEN_KEY) || '';
+  let sha = null;
+  let dirty = false, busy = false, saveTimer = null;
+
+  async function gh(path, opts = {}, accept = 'application/vnd.github+json') {
+    const r = await fetch(API + path, {
+      ...opts, cache: 'no-store',
+      headers: { Authorization: 'Bearer ' + token, Accept: accept, 'X-GitHub-Api-Version': '2022-11-28' },
+    });
+    if (!r.ok) { const e = new Error(r.status); e.status = r.status; throw e; }
+    return r;
+  }
+  const b64ToText = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
+  function textToB64(t) {
+    const u = new TextEncoder().encode(t);
+    let s = '';
+    for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+
+  function validate(data) {
+    if (!data || !Array.isArray(data.tableros) || !Array.isArray(data.items)) throw new Error('formato');
+    // Antes cada guardado tenía un solo tablero (tableroId); ahora puede tener varios (tableroIds).
+    data.items.forEach((it) => {
+      if (!Array.isArray(it.tableroIds)) it.tableroIds = it.tableroId ? [it.tableroId] : [];
+      delete it.tableroId;
+    });
+    return data;
+  }
+  function cache() { try { localStorage.setItem(CACHE_KEY, JSON.stringify(db)); } catch (e) {} }
+  function loadCache() {
+    try { const s = localStorage.getItem(CACHE_KEY); if (s) db = validate(JSON.parse(s)); } catch (e) {}
+  }
+
+  async function readRemote() {
+    const meta = await (await gh('datos.json')).json();
+    // Hasta 1 MB GitHub manda el contenido junto; si es más grande hay que pedirlo aparte.
+    const text = meta.content ? b64ToText(meta.content) : await (await gh('datos.json', {}, 'application/vnd.github.raw+json')).text();
+    return { sha: meta.sha, data: validate(JSON.parse(text)) };
+  }
+
+  async function connect() {
+    setStatus('Conectando…');
+    try {
+      const r = await readRemote();
+      db = r.data; sha = r.sha;
+    } catch (e) {
+      setStatus('');
+      if (e.status === 401) return showBanner('Esa clave ya no funciona (puede que haya vencido). Crea otra en GitHub y entra de nuevo.', 'Entrar', login);
+      if (e.status === 403 || e.status === 404) return showBanner('La clave no tiene permiso sobre tus datos.<small>Al crearla, elige el repositorio <strong>tablero-videos-datos</strong> y en Contents, «Read and write».</small>', 'Usar otra clave', login);
+      return showBanner('No pude conectarme. Revisa tu internet.<small>Mientras tanto ves la última copia, solo para mirar.</small>', 'Reintentar', connect);
+    }
+    connected = true;
+    document.body.classList.remove('readonly');
+    $('#pickFileBtn').hidden = false;
+    hideBanner();
+    setStatus('Conectado', 'ok');
+    cache();
+    render();
+  }
+
+  async function login() {
+    const r = await ask({
+      title: 'Entrar',
+      msg: 'Pega tu clave de GitHub. Queda guardada solo en este navegador.',
+      fields: [{ name: 'clave', label: 'Clave', type: 'password', value: '', placeholder: 'github_pat_…', required: true }],
+      ok: 'Entrar',
+    });
+    const clave = r && r.clave.trim();
+    if (!clave) return;
+    token = clave;
+    localStorage.setItem(TOKEN_KEY, token);
+    await connect();
+  }
+
+  async function logout() {
+    const r = await ask({ title: '¿Salir de este navegador?', msg: 'Se borra la clave y la copia guardada aquí. Tus datos siguen en GitHub.', ok: 'Salir', danger: true });
+    if (!r) return;
+    localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(CACHE_KEY);
+    try { await caches.delete(IMG_CACHE); } catch (e) {}
+    location.reload();
+  }
+
+  // Las portadas nuevas llegan como imagen incrustada; antes de guardar se suben a img/.
+  async function uploadPendingImages() {
+    for (const it of db.items) {
+      const src = it.imagen || '';
+      if (!src.startsWith('data:')) continue;
+      const ext = (src.match(/^data:image\/(\w+)/) || [])[1] || 'jpg';
+      const path = `img/${it.id}-${uid()}.${ext === 'jpeg' ? 'jpg' : ext}`;
+      await gh(path, { method: 'PUT', body: JSON.stringify({ message: 'Portada', content: src.split(',')[1] }) });
+      memImg.set(path, src);
+      if (it.imagen === src) it.imagen = path;
+    }
+  }
+
+  async function putDatos() {
+    const body = () => JSON.stringify({ message: 'Actualizar tablero', content: textToB64(JSON.stringify(db, null, 2)), sha });
+    try {
+      sha = (await (await gh('datos.json', { method: 'PUT', body: body() })).json()).content.sha;
+    } catch (e) {
+      if (e.status !== 409 && e.status !== 422) throw e;
+      // El archivo cambió desde otro equipo: se toma su versión más reciente como base y se guarda encima.
+      sha = (await readRemote()).sha;
+      sha = (await (await gh('datos.json', { method: 'PUT', body: body() })).json()).content.sha;
+    }
+  }
+
+  function save(rerender = true) {
+    cache();
+    if (rerender) render(); else renderBoards();
+    dirty = true;
+    setStatus('Guardando…');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(flush, 700);
+  }
+  function flush() {
+    saveTimer = null;
+    writeQueue = writeQueue.then(async () => {
+      if (!dirty) return;
+      dirty = false; busy = true;
+      try {
+        await uploadPendingImages();
+        await putDatos();
+        cache();
+        setStatus('Guardado', 'ok');
+      } catch (e) {
+        dirty = true;
+        setStatus('No se pudo guardar', 'err');
+        toast('No pude guardar en GitHub. Revisa tu internet; lo intento de nuevo con el próximo cambio.');
+      } finally { busy = false; }
+    });
+  }
+  window.addEventListener('beforeunload', (e) => { if (dirty || busy) e.preventDefault(); });
+
+  // Al volver a la pestaña, trae lo que hayas cambiado desde otro equipo.
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState !== 'visible' || !connected || dirty || busy || saveTimer) return;
+    if ($('#dialog').open || picker || boardMenu) return;
+    try {
+      const r = await readRemote();
+      if (r.sha !== sha && !dirty && !busy) { db = r.data; sha = r.sha; cache(); render(); }
+    } catch (e) {}
+  });
+
+  // ---------- Portadas guardadas en el repositorio ----------
+  const memImg = new Map();
+  const isStored = (s) => /^img\//.test(s || '');
+  function loadStored(path) {
+    if (memImg.has(path)) return Promise.resolve(memImg.get(path));
+    const p = (async () => {
+      const key = 'https://tablero-videos/' + path;
+      let c = null;
+      try { c = await caches.open(IMG_CACHE); } catch (e) {}
+      let blob = c && await c.match(key).then((r) => r && r.blob());
+      if (!blob) {
+        const raw = await (await gh(path, {}, 'application/vnd.github.raw+json')).blob();
+        blob = new Blob([raw], { type: path.endsWith('.webp') ? 'image/webp' : path.endsWith('.png') ? 'image/png' : 'image/jpeg' });
+        if (c) c.put(key, new Response(blob)).catch(() => {});
+      }
+      return URL.createObjectURL(blob);
+    })();
+    memImg.set(path, p);
+    p.catch(() => memImg.delete(path));
+    return p;
+  }
+  function hydrate(img) {
+    loadStored(img.dataset.stored).then((u) => { img.src = u; }, () => window.__sinImagen(img));
+  }
+  const imgObserver = new IntersectionObserver((ents) => ents.forEach((e) => {
+    if (!e.isIntersecting) return;
+    imgObserver.unobserve(e.target); hydrate(e.target);
+  }), { rootMargin: '800px' });
+  const imgTag = (src, attrs) => isStored(src)
+    ? `<img data-stored="${esc(src)}" ${attrs}>`
+    : `<img src="${esc(src)}" ${attrs}>`;
+
+  // ---------- Datos del link ----------
+  async function getJSON(url) {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 8000);
+    try {
+      const r = await fetch(url, { signal: ctl.signal });
+      if (!r.ok) throw new Error(r.status);
+      return await r.json();
+    } finally { clearTimeout(t); }
+  }
+  const enc = encodeURIComponent;
+  // Apple no deja leer su catálogo con fetch desde una página local; con <script> sí.
+  function jsonp(url) {
+    return new Promise((res, rej) => {
+      const cb = '__cb' + uid();
+      const el = document.createElement('script');
+      const done = (fn, v) => { delete window[cb]; el.remove(); clearTimeout(t); fn(v); };
+      const t = setTimeout(() => done(rej, new Error('tiempo')), 8000);
+      window[cb] = (data) => done(res, data);
+      el.onerror = () => done(rej, new Error('red'));
+      el.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb;
+      document.head.appendChild(el);
+    });
+  }
+
+  function youtubeId(u) {
+    if (u.hostname.endsWith('youtu.be')) return u.pathname.slice(1).split('/')[0];
+    const m = u.pathname.match(/\/(shorts|embed|live)\/([\w-]+)/);
+    return m ? m[2] : u.searchParams.get('v');
+  }
+
+  // ---------- PDFs e imágenes propias ----------
+  const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  let pdfjsReady = null;
+  function loadPdfjs() {
+    if (!pdfjsReady) pdfjsReady = new Promise((res, rej) => {
+      const el = document.createElement('script');
+      el.src = PDFJS + 'pdf.min.js';
+      el.onload = async () => {
+        try {
+          // El "ayudante" de pdf.js no puede cargarse directo desde otra dirección en una página local: se copia.
+          const code = await (await fetch(PDFJS + 'pdf.worker.min.js')).text();
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+          res(window.pdfjsLib);
+        } catch (e) { rej(e); }
+      };
+      el.onerror = rej;
+      document.head.appendChild(el);
+    });
+    return pdfjsReady;
+  }
+  const isPdf = (u) => /\.pdf$/i.test(u.pathname) || (/arxiv\.org$/.test(u.hostname) && u.pathname.startsWith('/pdf/'));
+  function fileTitle(u) {
+    const last = decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() || u.hostname);
+    return last.replace(/\.pdf$/i, '').replace(/[-_]+/g, ' ').trim() || u.hostname;
+  }
+  async function pdfMeta(raw) {
+    const u = new URL(raw);
+    const out = { tipo: 'PDF', titulo: fileTitle(u), autor: u.hostname.replace(/^www\./, ''), imagen: '' };
+    try {
+      const lib = await loadPdfjs();
+      const pdf = await Promise.race([
+        lib.getDocument({ url: raw, disableAutoFetch: true, disableStream: true }).promise,
+        new Promise((_, rej) => setTimeout(() => rej(new Error('tiempo')), 15000)),
+      ]);
+      try {
+        const m = await pdf.getMetadata();
+        const t = m && m.info && m.info.Title && String(m.info.Title).trim();
+        if (t && t.length > 3 && !/^untitled|^microsoft word/i.test(t)) out.titulo = t;
+      } catch (e) {}
+      const page = await pdf.getPage(1);
+      const v1 = page.getViewport({ scale: 1 });
+      const vp = page.getViewport({ scale: 600 / v1.width });
+      const c = document.createElement('canvas');
+      c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      out.imagen = toImage(c);
+      pdf.destroy();
+    } catch (e) { /* el PDF no deja leerse desde aquí: queda sin imagen y se puede poner a mano */ }
+    return out;
+  }
+  // WebP pesa mucho menos; si el navegador no sabe crearlo, queda en JPG.
+  function toImage(c) {
+    const w = c.toDataURL('image/webp', 0.8);
+    return w.startsWith('data:image/webp') ? w : c.toDataURL('image/jpeg', 0.82);
+  }
+  // Achica una imagen elegida o pegada; al guardar se sube a la carpeta img/ del repositorio.
+  async function imageToDataURL(file) {
+    const bmp = await createImageBitmap(file);
+    const w = Math.min(600, bmp.width), h = Math.round(bmp.height * (w / bmp.width));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(bmp, 0, 0, w, h);
+    return toImage(c);
+  }
+
+  async function getMeta(raw) {
+    const u = new URL(raw);
+    const host = u.hostname.replace(/^(www|m)\./, '');
+    const base = { tipo: host, titulo: host, autor: '', imagen: '' };
+    try {
+      if (/(^|\.)youtube\.com$|^youtu\.be$/.test(host)) {
+        const id = youtubeId(u);
+        const out = { ...base, tipo: 'YouTube', imagen: id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '' };
+        try {
+          const j = await getJSON(`https://www.youtube.com/oembed?format=json&url=${enc(raw)}`);
+          return { ...out, titulo: j.title, autor: j.author_name, imagen: out.imagen || j.thumbnail_url };
+        } catch (e) { return out; }
+      }
+      if (/(^|\.)vimeo\.com$/.test(host)) {
+        const j = await getJSON(`https://vimeo.com/api/oembed.json?url=${enc(raw)}`);
+        return { tipo: 'Vimeo', titulo: j.title, autor: j.author_name, imagen: j.thumbnail_url };
+      }
+      if (host === 'open.spotify.com') {
+        const j = await getJSON(`https://open.spotify.com/oembed?url=${enc(raw)}`);
+        return { tipo: 'Spotify', titulo: j.title, autor: '', imagen: j.thumbnail_url };
+      }
+      if (host === 'podcasts.apple.com') {
+        const id = (u.pathname.match(/id(\d+)/) || [])[1];
+        const ep = u.searchParams.get('i');
+        const out = { ...base, tipo: 'Apple Podcasts' };
+        if (!id) return out;
+        const j = await jsonp(`https://itunes.apple.com/lookup?id=${id}` + (ep ? '&entity=podcastEpisode&limit=300' : ''));
+        const show = j.results.find((r) => r.kind === 'podcast' || r.wrapperType === 'track') || {};
+        const episode = ep && j.results.find((r) => String(r.trackId) === ep);
+        return {
+          tipo: 'Apple Podcasts',
+          titulo: episode ? episode.trackName : (show.collectionName || out.titulo),
+          autor: episode ? show.collectionName : show.artistName,
+          imagen: (episode && episode.artworkUrl600) || show.artworkUrl600 || '',
+        };
+      }
+      if (isPdf(u)) return await pdfMeta(raw);
+      try {
+        const j = await getJSON(`https://noembed.com/embed?url=${enc(raw)}`);
+        if (!j.error && j.title) return { tipo: j.provider_name || host, titulo: j.title, autor: j.author_name || '', imagen: j.thumbnail_url || '' };
+      } catch (e) {}
+      const m = (await getJSON(`https://api.microlink.io/?url=${enc(raw)}`)).data || {};
+      return { tipo: m.publisher || host, titulo: m.title || host, autor: m.author || '', imagen: (m.image && m.image.url) || '' };
+    } catch (e) {
+      return base;
+    }
+  }
+
+  function normalize(url) {
+    try {
+      const u = new URL(url);
+      u.hash = '';
+      ['si', 'utm_source', 'utm_medium', 'utm_campaign', 'feature'].forEach((p) => u.searchParams.delete(p));
+      return (u.hostname.replace(/^(www|m)\./, '') + u.pathname.replace(/\/$/, '') + u.search).toLowerCase();
+    } catch (e) { return url; }
+  }
+  function toURL(text) {
+    let t = text.trim();
+    if (!t) return null;
+    if (!/^https?:\/\//i.test(t)) {
+      if (/^[\w-]+(\.[\w-]+)+(\/|$)/.test(t)) t = 'https://' + t; else return null;
+    }
+    try { const u = new URL(t); return /^https?:$/.test(u.protocol) ? u.href : null; } catch (e) { return null; }
+  }
+
+  // ---------- Pantalla ----------
+  const boardName = (id) => (db.tableros.find((b) => b.id === id) || {}).nombre;
+  const idsOf = (it) => (it.tableroIds || []).filter((id) => boardName(id));
+  const hasBoard = (it) => idsOf(it).length > 0;
+  const inBoard = (it, id) => (it.tableroIds || []).includes(id);
+  const cleanIds = (ids) => ids.filter((id) => boardName(id));
+  function boardsLabel(ids) {
+    const v = cleanIds(ids);
+    return !v.length ? 'Sin tablero' : v.length === 1 ? boardName(v[0]) : `${boardName(v[0])} +${v.length - 1}`;
+  }
+  const boardsList = (ids) => cleanIds(ids).map((id) => `«${boardName(id)}»`).join(', ') || '«Sin tablero»';
+  const ARROW = '<svg class="arrow" width="8" height="5" viewBox="0 0 8 5" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1 1l3 3 3-3"/></svg>';
+  const pickerInner = (ids) => `<span class="picker-label">${esc(boardsLabel(ids))}</span>${ARROW}`;
+
+  function visibleItems() {
+    let list = db.items;
+    if (current === 'sin') list = list.filter((i) => !hasBoard(i));
+    else if (current !== 'todo') list = list.filter((i) => inBoard(i, current));
+    if (query) {
+      const q = query.toLowerCase();
+      list = list.filter((i) => [i.titulo, i.autor, i.nota, i.tipo].join(' ').toLowerCase().includes(q));
+    }
+    return list;
+  }
+
+  const isBoard = (id) => id !== 'todo' && id !== 'sin';
+
+  function renderBoards() {
+    const sinCount = db.items.filter((i) => !hasBoard(i)).length;
+    const dots = (id) => isBoard(id) ? `<span class="dots" data-menu="${esc(id)}" role="button" aria-label="Opciones del tablero" title="Opciones">⋮</span>` : '';
+    const pill = (id, name, count) => `<button class="pill${current === id ? ' active' : ''}" data-go="${esc(id)}">${esc(name)}<span class="n">${count}</span>${dots(id)}</button>`;
+    $('#boards').innerHTML =
+      pill('todo', 'Todo', db.items.length) +
+      db.tableros.map((b) => pill(b.id, b.nombre, db.items.filter((i) => inBoard(i, b.id)).length)).join('') +
+      (sinCount ? pill('sin', 'Sin tablero', sinCount) : '') +
+      '<button class="pill new" data-new>+ Tablero</button>';
+    const n = db.items.length, t = db.tableros.length;
+    $('#summary').textContent = `${n} guardado${n === 1 ? '' : 's'} · ${t} tablero${t === 1 ? '' : 's'}`;
+  }
+
+  // Menú de los tres puntos de la pastilla activa: Renombrar / Borrar tablero.
+  let boardMenu = null;
+  function closeBoardMenu() {
+    if (!boardMenu) return;
+    boardMenu.el.remove(); boardMenu.trigger.classList.remove('open');
+    document.removeEventListener('mousedown', boardMenu.outside, true);
+    window.removeEventListener('scroll', closeBoardMenu, true);
+    boardMenu = null;
+  }
+  async function openBoardMenu(trigger, id) {
+    if (!connected) {
+      // Sin conexión no se puede renombrar ni borrar: conectarse aquí mismo.
+      if (token) await connect(); else await login();
+      if (!connected) return;
+      trigger = document.querySelector(`#boards .dots[data-menu="${CSS.escape(id)}"]`);
+      if (!trigger) return;
+    }
+    const reopen = boardMenu && boardMenu.trigger === trigger;
+    closeBoardMenu();
+    if (reopen) return;
+    const el = document.createElement('div');
+    el.className = 'picker';
+    el.innerHTML = `<button type="button" class="opt menu-opt" data-rename="${esc(id)}">Renombrar</button><button type="button" class="opt menu-opt danger" data-delboard="${esc(id)}">Borrar tablero</button>`;
+    el.addEventListener('click', (e) => { closeBoardMenu(); boardAction(e); });
+    el.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeBoardMenu(); });
+    document.body.appendChild(el);
+    const r = trigger.getBoundingClientRect();
+    const w = Math.max(160, el.offsetWidth);
+    el.style.minWidth = '160px';
+    el.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8)) + 'px';
+    el.style.top = (r.bottom + 8) + 'px';
+    trigger.classList.add('open');
+    const outside = (e) => { if (!el.contains(e.target) && !trigger.contains(e.target)) closeBoardMenu(); };
+    boardMenu = { el, trigger, outside };
+    document.addEventListener('mousedown', outside, true);
+    window.addEventListener('scroll', closeBoardMenu, true);
+  }
+
+  function uploadSlot(it) {
+    return `<button type="button" class="ph ph-up" data-upload="${esc(it.id)}" title="Subir una portada">
+      <span class="ph-kind">${esc(it.tipo)}</span><span class="ph-cta">+ Subir portada</span><span class="ph-sub">o arrastra una imagen aquí</span></button>`;
+  }
+  // Si la imagen guardada ya no carga, la portada pasa a ser el botón para subir otra.
+  window.__sinImagen = (img) => {
+    const id = img.closest('.card')?.dataset.id;
+    const it = db.items.find((x) => x.id === id);
+    if (it) img.closest('a').outerHTML = uploadSlot(it);
+  };
+
+  function renderCard(it) {
+    const cover = it.imagen
+      ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">${imgTag(it.imagen, 'alt="" loading="lazy" referrerpolicy="no-referrer" onerror="window.__sinImagen(this)"')}</a>`
+      : uploadSlot(it);
+    return `
+      <article class="card" data-id="${esc(it.id)}">
+        <div class="cover">
+          ${cover}
+          <div class="card-info">
+            <button type="button" class="picker-btn where" data-picker="${esc(it.id)}" title="Elegir tableros">${pickerInner(idsOf(it))}</button>
+            <button data-edit="${esc(it.id)}">Editar</button>
+            <button class="del" data-del="${esc(it.id)}">Borrar</button>
+          </div>
+        </div>
+        <div class="caption">
+          <p class="kind">${esc(it.tipo)}</p>
+          <h3><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.titulo)}</a></h3>
+          ${it.autor ? `<p class="author">${esc(it.autor)}</p>` : ''}
+          ${it.nota ? `<p class="note">${esc(it.nota)}</p>` : ''}
+        </div>
+      </article>`;
+  }
+
+  function render() {
+    if (current !== 'todo' && current !== 'sin' && !boardName(current)) current = 'todo';
+    renderBoards();
+    addSel = cleanIds(addSel);
+    $('#addPicker').innerHTML = pickerInner(addSel);
+    $('#addPicker').hidden = current !== 'todo';
+    $('#addForm .url').placeholder = isBoard(current) ? `Pega un link para guardarlo en «${boardName(current)}»` : 'Pega el link de un video, podcast o PDF';
+    const list = visibleItems();
+    $('#grid').innerHTML = list.length ? list.map(renderCard).join('') : `
+      <div class="empty">
+        ${db.items.length === 0
+          ? '<strong>Tu tablero está vacío</strong>Pega arriba el link de un video o podcast para empezar.'
+          : query ? '<strong>Nada coincide</strong>Prueba con otra palabra.' : '<strong>Nada por aquí todavía</strong>Guarda algo y elige este tablero.'}
+      </div>`;
+    $('#grid').querySelectorAll('img[data-stored]').forEach((i) => imgObserver.observe(i));
+  }
+
+  // ---------- Selector de tableros (varios a la vez) ----------
+  const CHECK = '<svg width="9" height="7" viewBox="0 0 9 7" fill="none" stroke="#fff" stroke-width="1.6"><path d="M1 3.5l2.2 2.2L8 1"/></svg>';
+  let picker = null;
+  function closePicker() {
+    if (!picker) return;
+    const p = picker; picker = null;
+    p.el.remove(); p.trigger.classList.remove('open');
+    document.removeEventListener('mousedown', p.outside, true);
+    window.removeEventListener('scroll', onScroll, true);
+    if (p.onClose) p.onClose(p.changed);
+  }
+  function openPicker(trigger, ids, onChange, onClose) {
+    const reopen = picker && picker.trigger === trigger;
+    closePicker();
+    if (reopen) return;
+    let sel = cleanIds(ids);
+    const el = document.createElement('div');
+    el.className = 'picker';
+    const draw = () => {
+      el.innerHTML = '<p class="picker-title">Tableros</p>' + (db.tableros.length
+        ? db.tableros.map((b) => {
+            const on = sel.includes(b.id);
+            return `<button type="button" class="opt${on ? ' on' : ''}" data-opt="${esc(b.id)}" role="menuitemcheckbox" aria-checked="${on}"><span class="box">${CHECK}</span><span class="opt-name">${esc(b.nombre)}</span></button>`;
+          }).join('')
+        : '<p class="picker-empty">Aún no tienes tableros.</p>') +
+        '<input class="picker-new" placeholder="+ Nuevo tablero" aria-label="Nuevo tablero">';
+    };
+    draw();
+    const change = () => { picker.changed = true; trigger.innerHTML = pickerInner(sel); onChange([...sel]); };
+    el.addEventListener('click', (e) => {
+      const o = e.target.closest('[data-opt]');
+      if (!o) return;
+      const id = o.dataset.opt;
+      sel = sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id];
+      o.classList.toggle('on'); o.setAttribute('aria-checked', sel.includes(id));
+      change();
+    });
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePicker(); trigger.focus(); return; }
+      if (e.key !== 'Enter' || !e.target.classList.contains('picker-new')) return;
+      e.preventDefault();
+      const nombre = e.target.value.trim();
+      if (!nombre) return;
+      const b = { id: uid(), nombre };
+      db.tableros.push(b);
+      sel = [...sel, b.id];
+      save(false);
+      draw(); change();
+      el.querySelector('.picker-new').focus();
+    });
+    // Dentro de una ventana (Editar) el menú tiene que vivir en la ventana para quedar encima.
+    (trigger.closest('dialog') || document.body).appendChild(el);
+    const r = trigger.getBoundingClientRect();
+    const w = Math.max(210, r.width);
+    el.style.minWidth = w + 'px';
+    el.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+    const h = el.offsetHeight;
+    el.style.top = (r.bottom + 6 + h > innerHeight && r.top - h - 6 > 0 ? r.top - h - 6 : r.bottom + 6) + 'px';
+    trigger.classList.add('open');
+    const outside = (e) => { if (!el.contains(e.target) && !trigger.contains(e.target)) closePicker(); };
+    picker = { el, trigger, outside, onClose, changed: false };
+    document.addEventListener('mousedown', outside, true);
+    window.addEventListener('scroll', onScroll, true);
+  }
+  const onScroll = (e) => { if (picker && !picker.el.contains(e.target)) closePicker(); };
+  let addSel = [];
+  $('#addPicker').addEventListener('click', (e) => openPicker(e.currentTarget, addSel, (ids) => { addSel = ids; }));
+
+  // ---------- Avisos y diálogos ----------
+  let toastTimer;
+  function toast(msg) {
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+  }
+  function setStatus(msg, kind) { const s = $('#status'); s.textContent = msg; s.className = 'status ' + (kind || ''); }
+  let bannerAction = null;
+  function showBanner(html, btn, action) {
+    $('#bannerText').innerHTML = html; $('#bannerBtn').textContent = btn;
+    $('#bannerBtn').style.display = btn ? '' : 'none';
+    bannerAction = action; $('#banner').hidden = false;
+  }
+  function hideBanner() { $('#banner').hidden = true; }
+  $('#dlgCancel').addEventListener('click', () => $('#dialog').close('cancel'));
+  $('#bannerBtn').addEventListener('click', () => bannerAction && bannerAction());
+
+  function ask({ title, msg = '', fields = [], ok = 'Guardar', danger = false, preview = '' }) {
+    const dlg = $('#dialog');
+    $('#dlgTitle').textContent = title;
+    $('#dlgMsg').textContent = msg; $('#dlgMsg').style.display = msg ? '' : 'none';
+    $('#dlgFields').innerHTML = preview + fields.map((f) => `<label for="f_${f.name}">${esc(f.label)}</label>` + (
+      f.type === 'picker' ? `<button type="button" class="field picker-btn picker-field" id="f_${f.name}">${pickerInner(f.ids)}</button>`
+      : f.type === 'select' ? `<select class="field" id="f_${f.name}" name="${f.name}">${f.options}</select>`
+      : f.type === 'textarea' ? `<textarea class="field" id="f_${f.name}" name="${f.name}" placeholder="${esc(f.placeholder || '')}">${esc(f.value)}</textarea>`
+      : `<input class="field" type="${f.type === 'password' ? 'password' : 'text'}" id="f_${f.name}" name="${f.name}" value="${esc(f.value)}" placeholder="${esc(f.placeholder || '')}" ${f.required ? 'required' : ''}>`)).join('');
+    $('#dlgOk').textContent = ok; $('#dlgOk').className = 'btn' + (danger ? ' danger' : '');
+    const vals = {};
+    fields.filter((f) => f.type === 'picker').forEach((f) => {
+      vals[f.name] = [...f.ids];
+      const btn = dlg.querySelector('#f_' + f.name);
+      btn.onclick = () => openPicker(btn, vals[f.name], (ids) => { vals[f.name] = ids; });
+    });
+    dlg.returnValue = '';
+    dlg.showModal();
+    const first = dlg.querySelector('input.field'); if (first) { first.focus(); first.setSelectionRange(first.value.length, first.value.length); }
+    return new Promise((res) => {
+      dlg.addEventListener('close', () => {
+        closePicker();
+        if (dlg.returnValue !== 'ok') return res(null);
+        const out = {}; fields.forEach((f) => { out[f.name] = f.type === 'picker' ? vals[f.name] : dlg.querySelector(`[name="${f.name}"]`).value; });
+        res(out);
+      }, { once: true });
+    });
+  }
+
+  // ---------- Acciones ----------
+  $('#addForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!connected) return;
+    const f = e.target;
+    const url = toURL(f.url.value);
+    if (!url) { toast('Eso no parece un link. Copia la dirección completa del video o podcast.'); return f.url.focus(); }
+    const dup = db.items.find((i) => normalize(i.url) === normalize(url));
+    if (dup) return toast(`Ya lo tienes guardado en ${boardsList(dup.tableroIds || [])}.`);
+    if (f.classList.contains('loading')) return;
+    const btn = f.querySelector('button[type=submit]');
+    f.classList.add('loading'); f.url.readOnly = true; btn.disabled = true; btn.textContent = 'Buscando…';
+    let meta = {};
+    try { meta = await getMeta(url); }
+    finally { f.classList.remove('loading'); f.url.readOnly = false; btn.disabled = false; btn.textContent = 'Guardar'; }
+    db.items.unshift({ id: uid(), url, tableroIds: isBoard(current) ? [current] : current === 'sin' ? [] : cleanIds(addSel), nota: f.note.value.trim(), fecha: new Date().toISOString(), ...meta });
+    f.url.value = ''; f.note.value = '';
+    save();
+    toast(meta.imagen ? 'Guardado.' : 'Guardado. No encontré imagen: puedes ponerle una en «Editar».');
+    f.url.focus();
+  });
+
+  async function newBoard() {
+    const r = await ask({ title: 'Nuevo tablero', fields: [{ name: 'nombre', label: 'Nombre', value: '', placeholder: 'Ej. Para dormir', required: true }], ok: 'Crear' });
+    const nombre = r && r.nombre.trim();
+    if (!nombre) return;
+    const b = { id: uid(), nombre };
+    db.tableros.push(b); current = b.id; save();
+  }
+
+  async function boardAction(e) {
+    if (e.target.closest('[data-new]')) return newBoard();
+    const menu = e.target.closest('[data-menu]');
+    if (menu) { e.stopPropagation(); return openBoardMenu(menu, menu.dataset.menu); }
+    const go = e.target.closest('[data-go]');
+    const ren = e.target.closest('[data-rename]');
+    const del = e.target.closest('[data-delboard]');
+    if (ren) {
+      const b = db.tableros.find((x) => x.id === ren.dataset.rename);
+      const r = await ask({ title: 'Renombrar tablero', fields: [{ name: 'nombre', label: 'Nombre', value: b.nombre, required: true }] });
+      if (r && r.nombre.trim()) { b.nombre = r.nombre.trim(); save(); }
+    } else if (del) {
+      const b = db.tableros.find((x) => x.id === del.dataset.delboard);
+      const n = db.items.filter((i) => inBoard(i, b.id)).length;
+      const solo = db.items.filter((i) => inBoard(i, b.id) && idsOf(i).length === 1).length;
+      const msg = !n ? 'El tablero está vacío.'
+        : (n === 1 ? 'Su guardado no se borra.' : `Sus ${n} guardados no se borran.`) +
+          (!solo ? (n === 1 ? ' Sigue en sus otros tableros.' : ' Siguen en sus otros tableros.')
+            : solo === n ? (n === 1 ? ' Pasa a «Sin tablero».' : ' Pasan a «Sin tablero».')
+            : ` ${solo} ${solo === 1 ? 'pasa' : 'pasan'} a «Sin tablero»; el resto sigue en sus otros tableros.`);
+      const r = await ask({ title: `¿Borrar «${b.nombre}»?`, msg, ok: 'Borrar tablero', danger: true });
+      if (!r) return;
+      db.items.forEach((i) => { i.tableroIds = (i.tableroIds || []).filter((x) => x !== b.id); });
+      db.tableros = db.tableros.filter((x) => x.id !== b.id);
+      save();
+    } else if (go) {
+      current = go.dataset.go; render();
+    }
+  }
+  $('#boards').addEventListener('click', boardAction);
+
+  let uploadFor = null;
+  async function setCover(id, file) {
+    if (!connected || !file || !file.type.startsWith('image/')) return;
+    const it = db.items.find((x) => x.id === id);
+    if (!it) return;
+    try { it.imagen = await imageToDataURL(file); save(); toast('Portada guardada.'); }
+    catch (e) { toast('No pude leer esa imagen.'); }
+  }
+  $('#coverFile').addEventListener('change', (e) => { setCover(uploadFor, e.target.files[0]); e.target.value = ''; });
+  $('#grid').addEventListener('dragover', (e) => {
+    const slot = e.target.closest('[data-upload]');
+    if (slot && connected) { e.preventDefault(); slot.classList.add('drag'); }
+  });
+  $('#grid').addEventListener('dragleave', (e) => { const slot = e.target.closest('[data-upload]'); if (slot) slot.classList.remove('drag'); });
+  $('#grid').addEventListener('drop', (e) => {
+    const slot = e.target.closest('[data-upload]');
+    if (!slot) return;
+    e.preventDefault(); slot.classList.remove('drag');
+    setCover(slot.dataset.upload, [...e.dataTransfer.files].find((f) => f.type.startsWith('image/')));
+  });
+
+  $('#grid').addEventListener('click', async (e) => {
+    const up = e.target.closest('[data-upload]');
+    if (up) { if (connected) { uploadFor = up.dataset.upload; $('#coverFile').click(); } return; }
+    const pk = e.target.closest('[data-picker]');
+    if (pk) {
+      const it = db.items.find((x) => x.id === pk.dataset.picker);
+      if (!it || !connected) return;
+      return openPicker(pk, idsOf(it), (ids) => { it.tableroIds = ids; save(false); }, (changed) => { if (changed) render(); });
+    }
+    const ed = e.target.closest('[data-edit]');
+    const del = e.target.closest('[data-del]');
+    if (ed) {
+      const it = db.items.find((x) => x.id === ed.dataset.edit);
+      let nueva = null;
+      const thumb = it.imagen ? imgTag(it.imagen, 'id="pvImg" alt="" referrerpolicy="no-referrer"') : '<span class="ph-mini" id="pvImg"></span>';
+      const pending = ask({ title: 'Editar', preview: `<div class="preview">${thumb}<div class="pv-text"><p class="kind">${esc(it.tipo)}</p><p class="url">${esc(it.url)}</p>
+          <p class="pv-actions"><button type="button" class="link-btn" id="pvPick">${it.imagen ? 'Cambiar imagen' : 'Poner imagen'}</button><span class="hint">o pega una captura (⌘V)</span></p>
+          <input type="file" id="pvFile" accept="image/*" hidden></div></div>`, fields: [
+        { name: 'titulo', label: 'Título', value: it.titulo, required: true },
+        { name: 'tableros', label: 'Tableros', type: 'picker', ids: idsOf(it) },
+        { name: 'nota', label: 'Nota', type: 'textarea', value: it.nota, placeholder: 'Algo que quieras recordar' },
+      ] });
+      const dlg = $('#dialog');
+      if ($('#pvImg[data-stored]')) hydrate($('#pvImg'));
+      const setImg = async (file) => {
+        if (!file || !file.type.startsWith('image/')) return;
+        try {
+          nueva = await imageToDataURL(file);
+          const img = document.createElement('img'); img.id = 'pvImg'; img.src = nueva; img.alt = '';
+          $('#pvImg').replaceWith(img); $('#pvPick').textContent = 'Cambiar imagen';
+        } catch (e) { toast('No pude leer esa imagen.'); }
+      };
+      $('#pvPick').onclick = () => $('#pvFile').click();
+      $('#pvFile').onchange = (ev) => setImg(ev.target.files[0]);
+      const onPaste = (ev) => {
+        const f = [...(ev.clipboardData?.files || [])].find((x) => x.type.startsWith('image/'));
+        if (f) { ev.preventDefault(); setImg(f); }
+      };
+      dlg.addEventListener('paste', onPaste);
+      const r = await pending;
+      dlg.removeEventListener('paste', onPaste);
+      if (!r) return;
+      if (nueva) it.imagen = nueva;
+      it.titulo = r.titulo.trim() || it.titulo; it.tableroIds = cleanIds(r.tableros); it.nota = r.nota.trim();
+      save();
+    } else if (del) {
+      const it = db.items.find((x) => x.id === del.dataset.del);
+      const r = await ask({ title: '¿Borrar este guardado?', msg: it.titulo, ok: 'Borrar', danger: true });
+      if (r) { db.items = db.items.filter((x) => x.id !== it.id); save(); }
+    }
+  });
+
+  $('#search').addEventListener('input', (e) => { query = e.target.value.trim(); render(); });
+
+  // ---------- Inicio ----------
+  $('#pickFileBtn').addEventListener('click', () => logout());
+
+  async function init() {
+    loadCache();
+    render();
+    if (!token) {
+      return showBanner('Para ver tus tableros, entra con tu clave de GitHub.<small>Solo se hace una vez en cada equipo.</small>', 'Entrar', login);
+    }
+    await connect();
+  }
+  init();
+})();
+</script>
+</body>
+</html>
